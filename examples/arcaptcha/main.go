@@ -1,4 +1,3 @@
-// Usage: CAPMONSTER_API_KEY=... go run ./examples/arcaptcha
 package main
 
 import (
@@ -11,15 +10,28 @@ import (
 )
 
 func main() {
+	// The API key is read from the CAPMONSTER_API_KEY environment variable
 	client := capmonster.New(os.Getenv("CAPMONSTER_API_KEY"))
+	ctx := context.Background()
 
-	solution, err := client.Solve(context.Background(), capmonster.ArCaptchaRequest{
-		WebsiteURL:  "https://example.com/",
-		WebsiteKey:  "YOUR_WEBSITE_KEY",
+	// ArCaptchaRequest does not use a proxy
+	request := capmonster.ArCaptchaRequest{
+		WebsiteURL:  "https://yourwebsite.com/page-with-arcaptcha",
+		WebsiteKey:  "your-website-key",
 		IsInvisible: capmonster.Bool(false),
-	})
+		UserAgent:   "userAgentPlaceholder",
+	}
+
+	// Optionally check the balance
+	balance, err := client.GetBalance(ctx)
 	if err != nil {
 		log.Fatal(err)
 	}
-	fmt.Println(string(solution))
+	fmt.Println("Balance:", balance)
+
+	solution, err := client.Solve(ctx, request)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println("Solution:", string(solution))
 }

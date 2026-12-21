@@ -1,4 +1,3 @@
-// Usage: CAPMONSTER_API_KEY=... go run ./examples/recaptcha_image
 package main
 
 import (
@@ -11,19 +10,30 @@ import (
 )
 
 func main() {
+	// The API key is read from the CAPMONSTER_API_KEY environment variable
 	client := capmonster.New(os.Getenv("CAPMONSTER_API_KEY"))
+	ctx := context.Background()
 
-	solution, err := client.Solve(context.Background(), capmonster.RecaptchaComplexImageTaskRequest{
-		ImageURLs: []string{"https://i.postimg.cc/yYjg75Kv/payloadtraffic.jpg"},
+	// RecaptchaComplexImageTaskRequest does not use a proxy
+	request := capmonster.RecaptchaComplexImageTaskRequest{
+		ImageURLs: []string{"your-image-url"},
 		Metadata: capmonster.RecaptchaMetadata{
-			Grid:           capmonster.Grid3x3,
-			Task:           "Click on traffic lights",
-			TaskDefinition: "/m/015qff",
+			Grid: capmonster.Grid3x3,
+			Task: "Select all squares with mountains or hills",
 		},
-		UserAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
-	})
+		WebsiteURL: "https://yourwebsite.com/page-with-recaptcha",
+	}
+
+	// Optionally check the balance
+	balance, err := client.GetBalance(ctx)
 	if err != nil {
 		log.Fatal(err)
 	}
-	fmt.Println(string(solution))
+	fmt.Println("Balance:", balance)
+
+	solution, err := client.Solve(ctx, request)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println("Solution:", string(solution))
 }

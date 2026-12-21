@@ -1,0 +1,41 @@
+name: Examples check
+
+on:
+  pull_request:
+    paths:
+      - 'examples/**'
+      - '.github/workflows/examples.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'examples/**'
+      - '.github/workflows/examples.yml'
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the manifest
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, sys
+          manifest = json.loads(pathlib.Path("examples/index.json").read_text(encoding="utf-8"))
+          if not isinstance(manifest, dict):
+              sys.exit("examples/index.json must be a flat JSON object")
+          missing = [f"{key}: {path}" for key, path in manifest.items()
+                     if not isinstance(path, str) or not pathlib.Path(path).is_file()]
+          if missing:
+              sys.exit("manifest entries point to missing files:\n" + "\n".join(missing))
+          print(f"OK: {len(manifest)} manifest entries")
+          PY
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: gofmt
+        run: test -z "$(gofmt -l examples)" || { gofmt -l examples; exit 1; }
+      - name: Build and vet all examples against this commit of the SDK
+        run: |
+          go build ./...
+          go vet ./...

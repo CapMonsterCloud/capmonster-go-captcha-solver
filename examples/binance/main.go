@@ -1,4 +1,3 @@
-// Usage: CAPMONSTER_API_KEY=... go run ./examples/binance
 package main
 
 import (
@@ -11,15 +10,45 @@ import (
 )
 
 func main() {
+	// The API key is read from the CAPMONSTER_API_KEY environment variable
 	client := capmonster.New(os.Getenv("CAPMONSTER_API_KEY"))
+	ctx := context.Background()
 
-	solution, err := client.Solve(context.Background(), capmonster.BinanceTaskRequest{
-		WebsiteURL: "https://accounts.binance.com/ru/login?loginChannel=&return_to=",
-		WebsiteKey: "login",
-		ValidateID: "2b8137c0b9b44189800368819354e114",
-	})
+	// Basic example without a proxy
+	// CapMonster Cloud uses its own proxies automatically
+	request := capmonster.BinanceTaskRequest{
+		WebsiteURL: "https://yourwebsite.com/page-with-binance-captcha",
+		WebsiteKey: "your-website-key",
+		ValidateID: "your-validate-id",
+	}
+
+	// Example with your own proxy
+	// Uncomment this block if you want to use your own proxy
+	/*
+		request = capmonster.BinanceTaskRequest{
+			WebsiteURL: "https://yourwebsite.com/page-with-binance-captcha",
+			WebsiteKey: "your-website-key",
+			ValidateID: "your-validate-id",
+			Proxy: &capmonster.Proxy{
+				Type:     capmonster.ProxyHTTP,
+				Address:  "123.45.67.89",
+				Port:     8080,
+				Login:    "username",
+				Password: "password",
+			},
+		}
+	*/
+
+	// Optionally check the balance
+	balance, err := client.GetBalance(ctx)
 	if err != nil {
 		log.Fatal(err)
 	}
-	fmt.Println(string(solution))
+	fmt.Println("Balance:", balance)
+
+	solution, err := client.Solve(ctx, request)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println("Solution:", string(solution))
 }

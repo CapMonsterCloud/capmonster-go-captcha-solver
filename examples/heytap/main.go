@@ -1,4 +1,3 @@
-// Usage: CAPMONSTER_API_KEY=... go run ./examples/heytap
 package main
 
 import (
@@ -11,15 +10,28 @@ import (
 )
 
 func main() {
+	// The API key is read from the CAPMONSTER_API_KEY environment variable
 	client := capmonster.New(os.Getenv("CAPMONSTER_API_KEY"))
+	ctx := context.Background()
 
-	solution, err := client.Solve(context.Background(), capmonster.HeyTapRequest{
-		WebsiteURL: "https://example.com/",
-		WebsiteKey: "YOUR_WEBSITE_KEY",
-		Metadata:   &capmonster.HeyTapMetadata{APIServer: "api.example.com"},
-	})
+	// HeyTapRequest does not use a proxy
+	request := capmonster.HeyTapRequest{
+		WebsiteURL: "https://yourwebsite.com/page-with-heytap",
+		WebsiteKey: "your-website-key",
+		UserAgent:  "userAgentPlaceholder",
+		Metadata:   &capmonster.HeyTapMetadata{APIServer: "captcha-sec.heytapmobi.com"},
+	}
+
+	// Optionally check the balance
+	balance, err := client.GetBalance(ctx)
 	if err != nil {
 		log.Fatal(err)
 	}
-	fmt.Println(string(solution))
+	fmt.Println("Balance:", balance)
+
+	solution, err := client.Solve(ctx, request)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println("Solution:", string(solution))
 }

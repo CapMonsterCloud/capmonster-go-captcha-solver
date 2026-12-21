@@ -1,4 +1,3 @@
-// Usage: CAPMONSTER_API_KEY=... go run ./examples/recaptcha_v3_enterprise
 package main
 
 import (
@@ -11,16 +10,28 @@ import (
 )
 
 func main() {
+	// The API key is read from the CAPMONSTER_API_KEY environment variable
 	client := capmonster.New(os.Getenv("CAPMONSTER_API_KEY"))
+	ctx := context.Background()
 
-	solution, err := client.Solve(context.Background(), capmonster.RecaptchaV3EnterpriseRequest{
-		WebsiteURL: "https://lessons.zennolab.com/captchas/recaptcha/v3.php?level=beta",
-		WebsiteKey: "6Le0xVgUAAAAAIt20XEB4rVhYOODgTl00d8juDob",
-		MinScore:   0.9,
-		PageAction: "submit",
-	})
+	// RecaptchaV3EnterpriseRequest does not use a proxy
+	request := capmonster.RecaptchaV3EnterpriseRequest{
+		WebsiteURL: "https://yourwebsite.com/page-with-recaptcha",
+		WebsiteKey: "your-website-key",
+		MinScore:   0.7,
+		PageAction: "your-page-action",
+	}
+
+	// Optionally check the balance
+	balance, err := client.GetBalance(ctx)
 	if err != nil {
 		log.Fatal(err)
 	}
-	fmt.Println(string(solution))
+	fmt.Println("Balance:", balance)
+
+	solution, err := client.Solve(ctx, request)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println("Solution:", string(solution))
 }

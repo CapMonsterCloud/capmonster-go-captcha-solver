@@ -1,4 +1,3 @@
-// Usage: CAPMONSTER_API_KEY=... go run ./examples/geetest_v4
 package main
 
 import (
@@ -11,15 +10,50 @@ import (
 )
 
 func main() {
+	// The API key is read from the CAPMONSTER_API_KEY environment variable
 	client := capmonster.New(os.Getenv("CAPMONSTER_API_KEY"))
+	ctx := context.Background()
 
-	solution, err := client.Solve(context.Background(), capmonster.GeetestV4Request{
-		WebsiteURL:     "https://faucetpay.io/account/login",
-		GT:             "4eb8b0c2b27f3365b9244d9da81638c6",
-		InitParameters: map[string]any{"riskType": "slide"},
-	})
+	// Basic example without a proxy
+	// CapMonster Cloud uses its own proxies automatically
+	request := capmonster.GeetestV4Request{
+		WebsiteURL: "https://yourwebsite.com/page-with-geetest",
+		GT:         "your-captcha-id", // the captcha_id value
+		InitParameters: map[string]any{
+			"riskType": "slide",
+		},
+	}
+
+	// Example with your own proxy
+	// Uncomment this block if you want to use your own proxy
+	/*
+		request = capmonster.GeetestV4Request{
+			WebsiteURL: "https://yourwebsite.com/page-with-geetest",
+			GT:         "your-captcha-id",
+			InitParameters: map[string]any{
+				"riskType": "slide",
+			},
+			UserAgent: "userAgentPlaceholder",
+			Proxy: &capmonster.Proxy{
+				Type:     capmonster.ProxyHTTPS,
+				Address:  "123.45.67.89",
+				Port:     8080,
+				Login:    "username",
+				Password: "password",
+			},
+		}
+	*/
+
+	// Optionally check the balance
+	balance, err := client.GetBalance(ctx)
 	if err != nil {
 		log.Fatal(err)
 	}
-	fmt.Println(string(solution))
+	fmt.Println("Balance:", balance)
+
+	solution, err := client.Solve(ctx, request)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println("Solution:", string(solution))
 }
