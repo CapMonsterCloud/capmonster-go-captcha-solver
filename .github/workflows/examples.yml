@@ -4,12 +4,20 @@ on:
   pull_request:
     paths:
       - 'examples/**'
+      - '*.go'
+      - 'go.mod'
+      - 'go.sum'
+      - '.github/scripts/run_examples.py'
       - '.github/workflows/examples.yml'
   push:
     branches:
       - main
     paths:
       - 'examples/**'
+      - '*.go'
+      - 'go.mod'
+      - 'go.sum'
+      - '.github/scripts/run_examples.py'
       - '.github/workflows/examples.yml'
 
 jobs:
@@ -39,3 +47,5 @@ jobs:
         run: |
           go build ./...
           go vet ./...
+      - name: Run every example against a mock API
+        run: python3 .github/scripts/run_examples.py
