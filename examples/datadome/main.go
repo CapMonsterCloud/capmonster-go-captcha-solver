@@ -1,4 +1,3 @@
-// Usage: CAPMONSTER_API_KEY=... go run ./examples/datadome
 package main
 
 import (
@@ -11,21 +10,40 @@ import (
 )
 
 func main() {
+	// The API key is read from the CAPMONSTER_API_KEY environment variable
 	client := capmonster.New(os.Getenv("CAPMONSTER_API_KEY"))
+	ctx := context.Background()
 
-	proxy := &capmonster.Proxy{Type: capmonster.ProxyHTTP, Address: "203.0.113.10", Port: 8080, Login: "login", Password: "password"} // replace with your proxy
+	// DataDome can only be solved with your own proxy
+	proxy := &capmonster.Proxy{
+		Type:     capmonster.ProxyHTTP,
+		Address:  "123.45.67.89",
+		Port:     8080,
+		Login:    "username",
+		Password: "password",
+	}
 
-	solution, err := client.Solve(context.Background(), capmonster.DataDomeCustomTaskRequest{
-		WebsiteURL: "https://antoinevastel.com/bots/datadome",
+	request := capmonster.DataDomeCustomTaskRequest{
+		WebsiteURL: "https://yourwebsite.com/page-with-datadome",
 		Metadata: capmonster.DataDomeMetadata{
-			CaptchaURL:     "https://geo.captcha-delivery.com/captcha/?initialCid=AHrlqAAAAAMAJxx4dfgwjzwAQW0ctQ%3D%3D&hash=D66B23AC3F48A302A7654416846381&cid=d3k5rbDsu8cq0kmPHISS3hsC3f4qeL_K12~G33PrE4fbkmDYSul6l0Ze_aG5sUHLKG0676UpTv6GFvUgIActglZF33GTodOoRhEDkMMsuWTodlYa3YYQ9xKy9J89PAWh&t=fe&referer=https%3A%2F%2Fantoinevastel.com%2Fbots%2Fdatadome&s=21705&e=04fc682817ba89bf8fa4b18031fa53294fa0fb7449d95c036a1986413e6dfc7d",
-			DatadomeCookie: "datadome=d3k5rbDsu8cq0kmPHISS3hsC3f4qeL_K12~G33PrE4fbkmDYSul6l0Ze_aG5sUHLKG0676UpTv6GFvUgIActglZF33GTodOoRhEDkMMsuWTodlYa3YYQ9xKy9J89PAWh",
+			CaptchaURL:      "your-captcha-url",
+			DatadomeCookie:  "your-datadome-cookie",
+			DatadomeVersion: capmonster.DataDomeVersionNew,
 		},
+		UserAgent: "userAgentPlaceholder",
 		Proxy:     proxy,
-		UserAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
-	})
+	}
+
+	// Optionally check the balance
+	balance, err := client.GetBalance(ctx)
 	if err != nil {
 		log.Fatal(err)
 	}
-	fmt.Println(string(solution))
+	fmt.Println("Balance:", balance)
+
+	solution, err := client.Solve(ctx, request)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println("Solution:", string(solution))
 }

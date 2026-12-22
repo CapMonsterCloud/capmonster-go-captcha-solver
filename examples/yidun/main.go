@@ -1,4 +1,3 @@
-// Usage: CAPMONSTER_API_KEY=... go run ./examples/yidun
 package main
 
 import (
@@ -11,14 +10,45 @@ import (
 )
 
 func main() {
+	// The API key is read from the CAPMONSTER_API_KEY environment variable
 	client := capmonster.New(os.Getenv("CAPMONSTER_API_KEY"))
+	ctx := context.Background()
 
-	solution, err := client.Solve(context.Background(), capmonster.YidunRequest{
-		WebsiteURL: "https://example.com/",
-		WebsiteKey: "6cw0f0485d5d46auacf9b735d20218a5",
-	})
+	// Basic example without a proxy
+	// CapMonster Cloud uses its own proxies automatically
+	request := capmonster.YidunRequest{
+		WebsiteURL: "https://yourwebsite.com/page-with-yidun",
+		WebsiteKey: "your-website-key",
+		UserAgent:  "userAgentPlaceholder",
+	}
+
+	// Example with your own proxy
+	// Uncomment this block if you want to use your own proxy
+	/*
+		request = capmonster.YidunRequest{
+			WebsiteURL: "https://yourwebsite.com/page-with-yidun",
+			WebsiteKey: "your-website-key",
+			UserAgent:  "userAgentPlaceholder",
+			Proxy: &capmonster.Proxy{
+				Type:     capmonster.ProxyHTTP,
+				Address:  "123.45.67.89",
+				Port:     8080,
+				Login:    "username",
+				Password: "password",
+			},
+		}
+	*/
+
+	// Optionally check the balance
+	balance, err := client.GetBalance(ctx)
 	if err != nil {
 		log.Fatal(err)
 	}
-	fmt.Println(string(solution))
+	fmt.Println("Balance:", balance)
+
+	solution, err := client.Solve(ctx, request)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println("Solution:", string(solution))
 }

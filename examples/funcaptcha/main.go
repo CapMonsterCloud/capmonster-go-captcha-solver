@@ -1,4 +1,3 @@
-// Usage: CAPMONSTER_API_KEY=... go run ./examples/funcaptcha
 package main
 
 import (
@@ -11,18 +10,38 @@ import (
 )
 
 func main() {
+	// The API key is read from the CAPMONSTER_API_KEY environment variable
 	client := capmonster.New(os.Getenv("CAPMONSTER_API_KEY"))
+	ctx := context.Background()
 
-	proxy := &capmonster.Proxy{Type: capmonster.ProxyHTTP, Address: "203.0.113.10", Port: 8080, Login: "login", Password: "password"} // replace with your proxy
+	// FunCaptcha can only be solved with your own proxy
+	proxy := &capmonster.Proxy{
+		Type:     capmonster.ProxyHTTP,
+		Address:  "123.45.67.89",
+		Port:     8080,
+		Login:    "username",
+		Password: "password",
+	}
 
-	solution, err := client.Solve(context.Background(), capmonster.FuncaptchaRequest{
-		WebsiteURL:               "https://example.com/",
-		WebsitePublicKey:         "69A21A01-CC7B-B9C6-0F9A-E7FA06677FFC",
-		FuncaptchaAPIJSSubdomain: "example-api.arkoselabs.com",
+	request := capmonster.FuncaptchaRequest{
+		WebsiteURL:               "https://yourwebsite.com/page-with-funcaptcha",
+		WebsitePublicKey:         "your-website-public-key",
+		FuncaptchaAPIJSSubdomain: "your-funcaptcha-api-subdomain",
+		Data:                     `{"blob":"your-blob-value"}`,
+		UserAgent:                "userAgentPlaceholder",
 		Proxy:                    proxy,
-	})
+	}
+
+	// Optionally check the balance
+	balance, err := client.GetBalance(ctx)
 	if err != nil {
 		log.Fatal(err)
 	}
-	fmt.Println(string(solution))
+	fmt.Println("Balance:", balance)
+
+	solution, err := client.Solve(ctx, request)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println("Solution:", string(solution))
 }

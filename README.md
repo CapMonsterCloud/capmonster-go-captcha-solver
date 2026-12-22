@@ -390,6 +390,7 @@ CapMonster Cloud is intended for legitimate business purposes only, such as test
 - ❓ [CapMonster Cloud FAQ](https://docs.capmonster.cloud/docs/faq/?utm_source=github&utm_medium=referral&utm_campaign=go_repo_readme)
 - 🌐 [Browser Extension Guides](https://docs.capmonster.cloud/docs/extension/?utm_source=github&utm_medium=referral&utm_campaign=go_repo_readme)
 - 💬 [Support & Community](https://capmonster.cloud/en/?utm_source=github&utm_medium=referral&utm_campaign=go_repo_readme#support)
+- 💻 [Ready-to-run examples for every captcha type](examples/); the `examples/index.json` manifest maps documentation articles to example files
 
 ## Other official SDKs & integrations
 
