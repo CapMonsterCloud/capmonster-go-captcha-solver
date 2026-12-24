@@ -9,6 +9,7 @@
   "compleximage/audio/bills_audio": "examples/recognition_bills_audio/main.go",
   "compleximage/coordinate/shein": "examples/recognition_shein/main.go",
   "compleximage/grid/bls": "examples/recognition_bls/main.go",
+  "compleximage/grid/poizon_3x2": "examples/recognition_poizon_3x2/main.go",
   "compleximage/rotation/baidu": "examples/recognition_baidu/main.go",
   "compleximage/rotation/betpunch_3x3_rotate": "examples/recognition_betpunch_3x3_rotate/main.go",
   "compleximage/rotation/oocl_rotate_double_new": "examples/recognition_oocl_rotate_double_new/main.go",
