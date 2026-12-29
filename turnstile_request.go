@@ -34,6 +34,9 @@ type TurnstileChallengeTokenRequest struct {
 	PageData   string `json:"pageData"` // the chlPageData parameter
 	Proxy      *Proxy `json:"-"`
 	APIJSURL   string `json:"apiJsUrl,omitempty"` // link to the captcha script
+	// ChlOptScript is a base64 string with the <script> tag (with its content) of the Cloudflare Challenge page that
+	// sets window._cf_chl_opt. If omitted, the task is solved using pageAction, data and pageData.
+	ChlOptScript string `json:"chlOptScript,omitempty"`
 }
 
 func (r TurnstileChallengeTokenRequest) Timeouts() Timeouts { return turnstileTimeouts() }
