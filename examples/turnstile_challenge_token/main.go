@@ -23,6 +23,8 @@ func main() {
 		UserAgent:  "userAgentPlaceholder",
 		Data:       "your-data",
 		PageData:   "your-page-data",
+		// Optional: base64 of the <script> tag (with its content) that sets window._cf_chl_opt on the challenge page
+		ChlOptScript: "your-base64-script-tag",
 	}
 
 	// Example with your own proxy
@@ -35,6 +37,8 @@ func main() {
 			UserAgent:  "userAgentPlaceholder",
 			Data:       "your-data",
 			PageData:   "your-page-data",
+			// Optional: base64 of the <script> tag (with its content) that sets window._cf_chl_opt on the challenge page
+			ChlOptScript: "your-base64-script-tag",
 			Proxy: &capmonster.Proxy{
 				Type:     capmonster.ProxyHTTP,
 				Address:  "123.45.67.89",
